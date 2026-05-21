@@ -9,6 +9,8 @@ import SwiftUI
 
 @main
 struct ClaudeStatsApp: App {
+    @StateObject private var settings = AppSettings()
+    @StateObject private var store = UsageStore()
     var body: some Scene {
         WindowGroup {
             ContentView()
