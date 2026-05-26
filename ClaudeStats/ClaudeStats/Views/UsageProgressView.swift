@@ -24,7 +24,7 @@ struct UsageProgressView: View {
 
     private var barColor: Color {
         if fraction >= 1.0 { return .red }
-        if fraction <= 0.8 { return .orange }
+        if fraction >= 0.8 { return .orange }
         return color
     }
 
@@ -50,7 +50,7 @@ struct UsageProgressView: View {
                     RoundedRectangle(cornerRadius: 3)
                         .fill(barColor)
                         .frame(
-                            width: geo.size.width,
+                            width: geo.size.width * fraction,
                             height: 6
                         )
                         .animation(

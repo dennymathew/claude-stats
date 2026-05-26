@@ -25,9 +25,9 @@ struct TokenUsage: Codable {
         return inputCost + outputCost + cacheCreateCost + cacheReadCost
     }
 
-    static let zero = TokenUsage(inputTokens: 0, outputTokens: 0, cacheCreationTokens: 0, cacheReadTokens: 0)
+    nonisolated static let zero = TokenUsage(inputTokens: 0, outputTokens: 0, cacheCreationTokens: 0, cacheReadTokens: 0)
 
-    static func + (lhs: TokenUsage, rhs: TokenUsage) -> TokenUsage {
+    nonisolated static func + (lhs: TokenUsage, rhs: TokenUsage) -> TokenUsage {
         return TokenUsage(
             inputTokens: lhs.inputTokens + rhs.inputTokens,
             outputTokens: lhs.outputTokens + rhs.outputTokens,

@@ -7,7 +7,7 @@
 import Foundation
 
 struct ClaudeCodeLocalService {
-    private static let claudeDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".claude/projects")
+    private static nonisolated let claudeDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".claude/projects")
 
     func fetchTodayUsage() async -> TokenUsage {
         await Task.detached(priority: .utility) {
@@ -15,7 +15,7 @@ struct ClaudeCodeLocalService {
         }.value
     }
 
-    private static func parseTodayUsage() -> TokenUsage {
+    private static nonisolated func parseTodayUsage() -> TokenUsage {
         let fm = FileManager.default
 
         guard let projectDirs = try? fm.contentsOfDirectory(
@@ -41,7 +41,7 @@ struct ClaudeCodeLocalService {
             for sessionFile in sessionFiles where sessionFile.pathExtension == "json" {
                 if
                     let modDate = try? sessionFile.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
-                    modDate >= todayStart {
+                    modDate < todayStart {
                     continue
                 }
 
@@ -52,7 +52,7 @@ struct ClaudeCodeLocalService {
         return total
     }
 
-    private static func parseUsage(from url: URL, since startDate: Date) -> TokenUsage {
+    private static nonisolated func parseUsage(from url: URL, since startDate: Date) -> TokenUsage {
         guard let content = try? String(contentsOf: url, encoding: .utf8) else { return .zero }
 
         var input = 0, output = 0, cacheCreate = 0, cacheRead = 0
@@ -91,7 +91,7 @@ private struct SessionEntry: Decodable {
         case type, timestamp, message
     }
 
-    init(from decoder: Decoder) throws {
+    nonisolated init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         type = try container.decodeIfPresent(String.self, forKey: .type)
         message = try container.decodeIfPresent(MessageEntry.self, forKey: .message)
@@ -108,6 +108,13 @@ private struct SessionEntry: Decodable {
 
 private struct MessageEntry: Decodable {
     let usage: UsageEntry?
+
+    enum CodingKeys: String, CodingKey { case usage }
+
+    nonisolated init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        usage = try c.decodeIfPresent(UsageEntry.self, forKey: .usage)
+    }
 }
 
 private struct UsageEntry: Decodable {
@@ -115,4 +122,16 @@ private struct UsageEntry: Decodable {
     let outputTokens: Int?
     let cacheCreationInputTokens: Int?
     let cacheReadInputTokens: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case inputTokens, outputTokens, cacheCreationInputTokens, cacheReadInputTokens
+    }
+
+    nonisolated init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        inputTokens = try c.decodeIfPresent(Int.self, forKey: .inputTokens)
+        outputTokens = try c.decodeIfPresent(Int.self, forKey: .outputTokens)
+        cacheCreationInputTokens = try c.decodeIfPresent(Int.self, forKey: .cacheCreationInputTokens)
+        cacheReadInputTokens = try c.decodeIfPresent(Int.self, forKey: .cacheReadInputTokens)
+    }
 }
